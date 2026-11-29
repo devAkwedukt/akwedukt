@@ -6,10 +6,14 @@ import ProjectsGalleryDecoration from "./ProjectsGalleryDecoration";
 
 interface ProjectsGalleryWrapperProps {
   item: ProjectsGallerySection;
+  showSurvivalGuide?: boolean;
 }
 
 //PROJEKTY (POLSKIE I MIĘDZYNARODOWE)
-export default async function ProjectsGalleryWrapper({ item }: ProjectsGalleryWrapperProps) {
+export default async function ProjectsGalleryWrapper({
+  item,
+  showSurvivalGuide = false,
+}: ProjectsGalleryWrapperProps) {
   let validProjects: any[];
 
   // If projects are manually selected, use them
@@ -51,7 +55,11 @@ export default async function ProjectsGalleryWrapper({ item }: ProjectsGalleryWr
           <p className="text-base md:text-lg text-left md:text-center">{item.subtitle}</p>
         )}
 
-        <ProjectsGrid projects={filteredProjects} ctaText={item.ctaText} />
+        <ProjectsGrid
+          projects={filteredProjects}
+          ctaText={item.ctaText}
+          showSurvivalGuide={showSurvivalGuide}
+        />
 
         {item.seeAllProjectsText && item.seeAllProjectsUrl && (
           <div className="mt-14 flex justify-start md:justify-center">

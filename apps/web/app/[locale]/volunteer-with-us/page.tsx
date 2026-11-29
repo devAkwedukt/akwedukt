@@ -1,3 +1,4 @@
+import ProjectsGalleryWrapper from "@/components/sections/project-list/ProjectsGalleryWrapper";
 import type { Metadata } from "next";
 import { q } from "@/sanity/groqd";
 import { sanityFetchProduction } from "@/sanity/live";
@@ -43,6 +44,7 @@ export default async function VolunteerWithUs({ params }: { params: Promise<{ lo
   });
   if (!data) notFound();
   const page = volunteerWithUs.parse(data);
+  if (!page) notFound();
 
   return (
     <>
@@ -50,7 +52,14 @@ export default async function VolunteerWithUs({ params }: { params: Promise<{ lo
         items={[{ label: "Strona główna", href: `/${locale}` }, { label: "Volunteer With Us" }]}
         className="bg-gray-50"
       />
-      <SanitySections value={page?.sections} />
+      {page.sections?.map((section) =>
+        section._type === "projectsGallerySection" &&
+        section.projectFilter === "international_en" ? (
+          <ProjectsGalleryWrapper key={section._key} item={section} showSurvivalGuide />
+        ) : (
+          <SanitySections key={section._key} value={[section]} />
+        )
+      )}
       <ContactForm
         headingText="Contact us"
         subHeadingText="Do you have a question, a problem, or a suggestion? Send us a message, and we will get back to you as soon as possible."
