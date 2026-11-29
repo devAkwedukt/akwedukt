@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Fraunces } from "next/font/google";
 import Script from "next/script";
@@ -117,6 +118,7 @@ export default async function RootLayout({
           <Toaster />
           <SanityPreview />
           <KlaroConsent />
+          <Analytics />
         </NextIntlClientProvider>
       </body>
       {/*<SanityLive />*/}
