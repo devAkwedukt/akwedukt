@@ -1,3 +1,4 @@
+import androidAppRelease from "./androidAppRelease";
 import survivalGuideEntry from "./survivalGuideEntry";
 import project from "./pages/project";
 
@@ -65,6 +66,7 @@ import imageSection from "./sections/imageSection";
 import infoSection from "./sections/infoSection";
 
 export const schemaTypes = [
+  androidAppRelease,
   survivalGuideEntry,
   project,
   settings,

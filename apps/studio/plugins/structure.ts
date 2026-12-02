@@ -53,6 +53,11 @@ export const structure: StructureToolOptions = {
         Collection(S, { type: "category", title: "Kategorie", icon: BookIcon }),
         Collection(S, { type: "tag", title: "Tagi", icon: TagsIcon }),
         S.divider().title("Ustawienia"),
+        S.listItem()
+          .id("androidAppRelease")
+          .title("Aktualizacja aplikacji Android")
+          .icon(InfoOutlineIcon)
+          .child(S.document().schemaType("androidAppRelease").documentId("android-app-release")),
         Singleton(S, { type: "settings", title: "Ustawienia", icon: ArchiveIcon }),
         S.divider().title("Tłumaczenia"),
         Translations(S, { title: "Metadane", icon: TranslateIcon }),
