@@ -1,24 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { klaroConfig } from "@/lib/klaro-config";
+import { usePathname } from "next/navigation";
+import { googleAnalytics } from "@/lib/analytics/google";
+import { loadConsent } from "@/lib/analytics/consent";
 import "klaro/dist/klaro.css";
 
 export default function KlaroConsent() {
+  const pathname = usePathname();
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      // Set config globally
-      (window as any).klaroConfig = klaroConfig;
-
-      // Create script tag for Klaro
-      const script = document.createElement("script");
-      script.type = "text/javascript";
-      script.src = "https://cdn.kiprotect.com/klaro/latest/klaro.js";
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
+    // Installed, lockfile-pinned CMP bundle; no external CDN request.
+    void loadConsent().catch(() => {
+      // Fail closed: Google is never loaded when the consent UI cannot start.
+      console.error("Cookie settings could not be loaded.");
+    });
   }, []);
-
+  useEffect(() => {
+    googleAnalytics()?.pageView();
+  }, [pathname]);
   return null;
 }

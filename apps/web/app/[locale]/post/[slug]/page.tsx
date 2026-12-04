@@ -90,7 +90,10 @@ export default async function PostPage({
             />
           </aside>
 
-          <article className="w-full md:w-1/2 flex flex-col pt-12 relative">
+          <article
+            data-content-language={p.locale || "unknown"}
+            className="w-full md:w-1/2 flex flex-col pt-12 relative"
+          >
             {p.date && (
               <p className="text-sm md:text-base absolute top-0 right-0">
                 {new Date(p.date).toLocaleDateString("pl-PL", {

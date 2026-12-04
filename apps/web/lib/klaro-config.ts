@@ -1,16 +1,20 @@
-import { KlaroConfig } from "klaro";
+import type { KlaroConfig } from "klaro";
+import { googleAnalytics } from "@/lib/analytics/google";
 
 export const klaroConfig: KlaroConfig = {
   storageMethod: "cookie",
-  storageName: "klaro",
+  storageName: "klaro-ga4-v1",
   cookieExpiresAfterDays: 365,
-  privacyPolicy: "/polityka-prywatnosci",
+  privacyPolicy: "/pl/polityka-prywatnosci",
   mustConsent: false,
   acceptAll: true,
+  hideDeclineAll: false,
+  hideLearnMore: false,
 
   services: [
     {
       name: "google-analytics",
+      callback: (consent) => googleAnalytics()?.setConsent(consent),
       default: false,
       purposes: ["analytics"],
       cookies: [
@@ -20,15 +24,18 @@ export const klaroConfig: KlaroConfig = {
       translations: {
         zz: {
           title: "Google Analytics",
-          description: "Google Analytics is a web analytics service offered by Google.",
+          description:
+            "Optional audience measurement by Google Analytics. It starts only with your consent. You can withdraw consent at any time using Cookie settings. Advertising measurement stays disabled.",
         },
         pl: {
           title: "Google Analytics",
-          description: "Google Analytics to usługa analityczna oferowana przez Google.",
+          description:
+            "Opcjonalna analiza odwiedzin Google Analytics uruchamia się wyłącznie za Twoją zgodą. Zgodę możesz wycofać w Ustawieniach cookies. Pomiar reklam pozostaje wyłączony.",
         },
         en: {
           title: "Google Analytics",
-          description: "Google Analytics is a web analytics service offered by Google.",
+          description:
+            "Optional audience measurement by Google Analytics. It starts only with your consent. You can withdraw consent at any time using Cookie settings. Advertising measurement stays disabled.",
         },
       },
     },
@@ -115,16 +122,42 @@ export const klaroConfig: KlaroConfig = {
   ],
 
   translations: {
+    uk: {
+      consentModal: {
+        title: "Налаштування cookies",
+        description:
+          "Необов’язкові аналітичні cookies допомагають нам зрозуміти відвідування. Ви можете прийняти або відхилити їх без втрати доступу до сайту.",
+      },
+      consentNotice: {
+        title: "Налаштування cookies",
+        description: "Необов’язкові аналітичні cookies використовуються лише за вашою згодою.",
+        learnMore: "Налаштування",
+      },
+      ok: "Прийняти всі",
+      acceptSelected: "Прийняти вибрані",
+      save: "Зберегти налаштування",
+      accept: "Прийняти",
+      acceptAll: "Прийняти всі",
+      decline: "Відхилити",
+      declineAll: "Відхилити всі",
+      close: "Закрити",
+      purposes: { analytics: "Аналітика", marketing: "Маркетинг", functional: "Функціональні" },
+    },
     zz: {
       consentModal: {
         title: "Cookie Consent",
-        description: "We use cookies to ensure you get the best experience on our website.",
+        description:
+          "Optional analytics cookies help us understand visits. You may accept or reject them without losing access to the website.",
       },
       consentNotice: {
         title: "Cookie Consent",
-        description: "We use cookies to ensure you get the best experience on our website.",
+        description:
+          "Optional analytics cookies help us understand visits. You may accept or reject them without losing access to the website.",
         learnMore: "Learn more",
       },
+      ok: "Accept all",
+      acceptSelected: "Accept selected",
+      save: "Save settings",
       accept: "Accept",
       acceptAll: "Accept all",
       decline: "Decline",
@@ -140,14 +173,17 @@ export const klaroConfig: KlaroConfig = {
       consentModal: {
         title: "Zgoda na cookies",
         description:
-          "Używamy plików cookies, aby zapewnić Ci najlepsze doświadczenia na naszej stronie.",
+          "Opcjonalne cookies analityczne pomagają nam zrozumieć odwiedziny. Możesz je zaakceptować lub odrzucić bez utraty dostępu do strony.",
       },
       consentNotice: {
         title: "Zgoda na cookies",
         description:
-          "Używamy plików cookies, aby zapewnić Ci najlepsze doświadczenia na naszej stronie.",
+          "Opcjonalne cookies analityczne pomagają nam zrozumieć odwiedziny. Możesz je zaakceptować lub odrzucić bez utraty dostępu do strony.",
         learnMore: "Dowiedz się więcej",
       },
+      ok: "Akceptuj wszystkie",
+      acceptSelected: "Akceptuj wybrane",
+      save: "Zapisz ustawienia",
       accept: "Akceptuj",
       acceptAll: "Akceptuj wszystkie",
       decline: "Odrzuć",
@@ -162,13 +198,18 @@ export const klaroConfig: KlaroConfig = {
     en: {
       consentModal: {
         title: "Cookie Consent",
-        description: "We use cookies to ensure you get the best experience on our website.",
+        description:
+          "Optional analytics cookies help us understand visits. You may accept or reject them without losing access to the website.",
       },
       consentNotice: {
         title: "Cookie Consent",
-        description: "We use cookies to ensure you get the best experience on our website.",
+        description:
+          "Optional analytics cookies help us understand visits. You may accept or reject them without losing access to the website.",
         learnMore: "Learn more",
       },
+      ok: "Accept all",
+      acceptSelected: "Accept selected",
+      save: "Save settings",
       accept: "Accept",
       acceptAll: "Accept all",
       decline: "Decline",

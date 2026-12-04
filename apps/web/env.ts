@@ -37,6 +37,10 @@ export const envSchema = z.object({
   NEXT_PUBLIC_SANITY_USE_CDN: z.enum(["true", "false"]),
   CI: z.enum(["true", "false"]).optional(),
   NEXT_PUBLIC_SANITY_STUDIO_URL: z.url().optional(),
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: z
+    .string()
+    .regex(/^G-[A-Z0-9]+$/)
+    .optional(),
   NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().startsWith("re_").optional(),
   RESEND_FROM_EMAIL: z.string().min(1).optional(),

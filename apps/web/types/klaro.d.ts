@@ -6,6 +6,9 @@ declare module "klaro" {
     privacyPolicy?: string;
     mustConsent?: boolean;
     acceptAll?: boolean;
+    hideDeclineAll?: boolean;
+    hideLearnMore?: boolean;
+    lang?: string;
     noticeAsModal?: boolean;
     services: Service[];
     translations: Translations;
@@ -14,6 +17,7 @@ declare module "klaro" {
   export interface Service {
     name: string;
     default?: boolean;
+    callback?: (consent: boolean, service: Service) => void;
     purposes: string[];
     cookies?: (string | RegExp | [string | RegExp, string, string])[];
     translations?: {
@@ -37,6 +41,9 @@ declare module "klaro" {
       description: string;
       learnMore: string;
     };
+    ok?: string;
+    acceptSelected?: string;
+    save?: string;
     accept: string;
     acceptAll: string;
     decline: string;
@@ -47,6 +54,7 @@ declare module "klaro" {
     };
   }
 
+  export function setup(config: KlaroConfig): void;
   export function show(config: KlaroConfig, modal?: boolean | { modal?: boolean }): void;
   export function render(config: KlaroConfig, opts?: { show?: boolean; modal?: boolean }): void;
 }

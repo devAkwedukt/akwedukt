@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookieSettings from "@/components/CookieSettings";
 import { RenderIcon } from "../../ui";
 import { getFooterData } from "@/sanity/queries/groq.example";
 import FooterTooltip from "./FooterTooltip";
@@ -135,6 +136,7 @@ async function Footer() {
           >
             Polityka prywatności
           </Link>
+          <CookieSettings />
           {/*<span className="hidden md:flex select-none text-deep-navy-blue-200">|</span>*/}
           {/*<Link*/}
           {/*  className="text-deep-navy-blue-200 font-semibold py-2 md:p-2 cursor-pointer duration-150 ease-in-out hover:text-deep-navy-blue-50"*/}
