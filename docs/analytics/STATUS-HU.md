@@ -1,35 +1,19 @@
-# Folytatási állapot — 2026-12-04
+# Folytatási állapot — 2026-12-05
 
-## Aktív feladat
+A GA4 webes integráció éles, Vercel Production Ready és éles Realtime felhasználói képernyőképpel ellenőrizve. Web main: c5459ac66b2ed9832f7ba238e880a9724a0ef503. A Vercel Analytics aktív maradt.
 
-GA4 bevezetése a weboldalba, a Vercel Analytics megtartásával. A felhasználó jóváhagyta a megvalósítást, először TEST előnézetben; az élesítés csak sikeres teszt után következik. A jelen csomag nem módosít Sanity-adatokat vagy éles környezeti változókat.
+Éles mérési ID G-1D58316L6W, tulajdon akwedukt-bf41c. Külön Akwedukt TEST tulajdon ID G-S8EE9Y25J3. Firebase projekt változatlan. Éles adatmegőrzés 14 hónap, TEST 2 hónap; aktivitás miatti megújítás kikapcsolva. Google Signals élesben kikapcsolva; reklámszemélyre szabás minden régióban tiltva mindkét tulajdonban.
 
-Webrepo: devAkwedukt/akwedukt. Kiindulási main: 120eeb738553ed88c4614b2c2f23059a7c5f18c0. Felhasználó gépén: /home/bus/akwedukt-survival-guide.VE5sCD. Vercel: devakwedukts-projects/akwedukt-web. Studio: https://akwedukt.sanity.studio/.
+A felhasználó Sanityben publikálta az adatvédelmi tájékoztató javítását: szolgáltatók és külön Statystyki odwiedzin i pliki cookies szekció. Webtárhely Vercel, levelezés Netwave, tartalom Sanity. Helyes KRS 0000535860, a lábléc javítása is késznek jelentve.
 
-A produkciós GA4 Firebase-integráció engedélyezett, meglévő Firebase: akwedukt-bf41c. Webes éles ID: G-1D58316L6W. Külön Akwedukt TEST tulajdon, webes ID: G-S8EE9Y25J3. A konzolbeli keresés- és űrlapmérés, illetve előzményalapú automatikus oldalmegtekintés kikapcsolását kértük; valódi előnézeti eseményekkel még ellenőrizni kell.
+TEST: collect 204, Realtime, visszavonás után üres requestlista, ismételt engedélyezés, egy mintavett page_view, PDF file_download és külön outbound click, SG survival_guide mező igazolva. Telefonos Google Analytics appban megjelent a TEST adat. Firefox/uBlock blokkolta a próbát, oldalra korlátozott szüneteltetés után működött. Blokkolót nem kerülünk meg. Teljes nyelvi/média/URL/cookie audit nincs igazolva.
 
-## Elkészült helyben
+40 webteszt, teljes CI és Next build sikeres volt. SG tartalomnyelve unknown, saját Sanity nyelvmező hiányában. Egyedi nyelvi riportdimenziók felvétele még nincs igazolva.
 
-- GA4 csak analitikai beleegyezés után indul, reklámengedélyek megtagadva.
-- Klaro helyi, lockfile-ban rögzített csomagja; új hozzájárulás kérése, visszavonás, láblécgomb.
-- Egyedi Next útvonalanként egyszeri page_view; query és hash kihagyása.
-- TEST/éles mérési azonosító és host védelmek.
-- Tartalomnyelv Sanity locale alapján a cikkekben; a külön SG cikkeknél nincs ilyen mező, ezért unknown.
-- Android WebView kizárása a webes mérésből a későbbi natív adatfolyam miatt.
-- Külön lengyel adatvédelmi szövegtervezet, nem publikálva.
+Következő fejlesztés az Android második fázisa: előbb privacy policy hivatkozás keresése, ha hiányzik a következő appverzióhoz menüpont; majd SDK alapból tiltva, hozzájárulás/visszavonás, cikk/SG/képernyő/push események és külön TEST. WebView és natív mérés ne duplázzon.
 
-## Következő lépések
+Központi részletes folytatási dokumentáció: Buszter/akwedukt-android, feature/news-media-update-reminders, docs/handover/START_HERE.md és ANALYTICS.md. Android 1.0.7 (9) AAB elkészült és feltöltve; a Play-megjelenés és Sanity dátum külön friss ellenőrzést igényel. Ne várjuk újra a régi build végét.
 
-1. A patch alkalmazása a felhasználó gépén új fejlesztési ágra, CI és push.
-2. Vercel Preview: NEXT_PUBLIC_GA_MEASUREMENT_ID=G-S8EE9Y25J3, Sanity dataset production; előnézet újraépítése. Production GA-változó egyelőre ne legyen beállítva.
-3. A GA4.md ellenőrzőlista szerint valódi böngészős Network + Realtime teszt. A helyi DOM-teszt nem bizonyítja a Google-kérések vagy az újratöltés hálózati viselkedését.
-4. Telefonos Google Analytics appban helyes tulajdon és adatok ellenőrzése.
-5. Adatvédelmi tájékoztató véglegesítése: KRS-eltérés, Vercel/levelezés hosting, adatmegőrzés és adattovábbítás tisztázása. Tervezet csak jóváhagyás után kerülhet Sanitybe.
-6. Sikeres teszt és jóváhagyás után kód élesítése, production ID beállítása és ismételt ellenőrzés.
-7. Android GA4 integráció a második fázisban, külön hozzájárulás és eseményterv alapján.
+A PRIVACY-DRAFT-PL.md már archív tervezet. A szolgáltatói DPA/transfer és teljes média-auditot ne állítsuk igazoltnak.
 
-## Android és korábbi dokumentáció
-
-Android: Buszter/akwedukt-android, feature/news-media-update-reminders. A korábbi központi dokumentáció a docs/handover alatt van; offline csomag: Akwedukt-dokumentacio-2026-12-02.zip. Az 1.0.7 (9) AAB elkészült és a felhasználó feltöltötte a Playbe, de a tényleges megjelenés még nincs ebben a munkamenetben igazolva. Csak megjelenés után legyen a Sanity android-app-release értéke versionCode=9, versionName=1.0.7 és a tényleges megjelenési dátum.
-
-Kulcsok: Biztonságosan mentve a felhasználó által. Jelszókezelő neve és titkos értékek nem kerülnek dokumentációba.
+Kulcsok: Biztonságosan mentve a felhasználó által.

@@ -1,6 +1,6 @@
 # Projekt uzupełnienia polityki prywatności — do weryfikacji
 
-NIE OPUBLIKOWANO. Uzupełnić i zatwierdzić przed uruchomieniem GA4 w production. Nie zastępuje pełnej polityki ani analizy prawnej.
+ARCHIWALNY PROJEKT Z 2026-12-04. Zastąpiony aktualizacją opublikowaną przez użytkownika w Sanity 2026-12-05. Nie kopiować poniższych placeholderów do strony. Aktualny stan opisuje GA4.md; źródłem bieżącej treści jest dokument privacyPolicy w Sanity. Ten plik zachowuje historię planowania, a nie obowiązującą treść. Nie zastępuje analizy prawnej.
 
 ## Google Analytics 4
 
