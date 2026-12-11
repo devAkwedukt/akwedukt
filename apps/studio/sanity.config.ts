@@ -1,3 +1,4 @@
+import { auditPlugin } from "./plugins/audit";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
@@ -57,6 +58,7 @@ export default defineConfig({
   dataset: process.env.SANITY_STUDIO_DATASET,
 
   plugins: [
+    ...(process.env.SANITY_STUDIO_AUDIT_ENABLED === "true" ? [auditPlugin()] : []),
     structureTool(structure),
     media(),
     presentationTool(presentationConfig),

@@ -1,0 +1,8 @@
+{
+  "projectId": sanity::projectId(),
+  "dataset": sanity::dataset(),
+  "actorId": identity(),
+  "at": now(),
+  "before": before(),
+  "after": after()
+}

@@ -1,3 +1,4 @@
+import { auditFacebookResult } from "../audit/automation";
 import type { FacebookImportConfig } from "./config";
 import { fetchFacebookPost, type FacebookGraphPost } from "./graph";
 import {
@@ -70,46 +71,57 @@ export async function processFacebookWebhook(
   const startAt = new Date(config.startAt).getTime();
 
   for (const postId of postIds) {
-    const post = await getPost({
-      postId,
-      pageAccessToken: config.pageAccessToken,
-      appSecret: config.appSecret,
-    });
+    try {
+      const post = await getPost({
+        postId,
+        pageAccessToken: config.pageAccessToken,
+        appSecret: config.appSecret,
+      });
 
-    if (post.id !== postId) {
-      throw new Error("Facebook Graph API returned a different post than requested");
-    }
+      if (post.id !== postId) {
+        throw new Error("Facebook Graph API returned a different post than requested");
+      }
 
-    if (!belongsToConfiguredPage(post, config.pageId)) {
-      summary.skippedWrongPage += 1;
-      continue;
-    }
+      if (!belongsToConfiguredPage(post, config.pageId)) {
+        summary.skippedWrongPage += 1;
+        continue;
+      }
 
-    if (new Date(post.createdTime).getTime() < startAt) {
-      summary.skippedBeforeStart += 1;
-      continue;
-    }
+      if (new Date(post.createdTime).getTime() < startAt) {
+        summary.skippedBeforeStart += 1;
+        continue;
+      }
 
-    client ??= makeClient({
-      dataset: config.sanityDataset,
-      token: config.sanityWriteToken,
-    });
+      client ??= makeClient({
+        dataset: config.sanityDataset,
+        token: config.sanityWriteToken,
+      });
 
-    const result = await writeDraft({
-      client,
-      draft: buildFacebookDraft({
-        id: post.id,
-        message: post.message,
-        createdTime: post.createdTime,
-      }),
-      imageUrls: post.imageUrls,
-    });
+      const result = await writeDraft({
+        client,
+        draft: buildFacebookDraft({
+          id: post.id,
+          message: post.message,
+          createdTime: post.createdTime,
+        }),
+        imageUrls: post.imageUrls,
+      });
 
-    if (result.created) {
-      summary.createdDrafts += 1;
-      summary.importedImages += result.imageCount;
-    } else {
-      summary.existingDrafts += 1;
+      await auditFacebookResult(
+        config.sanityDataset,
+        postId,
+        result.created ? "created" : "existing",
+        result.imageCount
+      );
+      if (result.created) {
+        summary.createdDrafts += 1;
+        summary.importedImages += result.imageCount;
+      } else {
+        summary.existingDrafts += 1;
+      }
+    } catch (error) {
+      await auditFacebookResult(config.sanityDataset, postId, "failed");
+      throw error;
     }
   }
 
