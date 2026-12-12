@@ -93,6 +93,41 @@ function highlight(text: string, query: string) {
     </>
   );
 }
+
+function AuditText({ text, query }: { text: string; query: string }) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [text, query]);
+  const long = text.length > 500 || text.split("\n").length > 8;
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const positions = terms.map((term) => normalize(text).indexOf(term)).filter((at) => at >= 0);
+  const start = positions.length ? Math.max(0, Math.min(...positions) - 100) : 0;
+  const fragment = text
+    .slice(start, start + 500)
+    .split("\n")
+    .slice(0, 8)
+    .join("\n");
+  const preview =
+    (start ? "… " : "") + fragment + (start + fragment.length < text.length ? " …" : "");
+
+  return (
+    <div>
+      <div style={{ whiteSpace: "pre-wrap" }}>
+        {highlight(long && !expanded ? preview : text, query)}
+      </div>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          style={{ marginTop: 6 }}
+        >
+          {expanded ? "Zwiń tekst" : "Pokaż cały tekst"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function EventDetails({
   event: e,
   query,
@@ -158,7 +193,7 @@ function EventDetails({
                 <th>{fieldLabel(c.field)}</th>
                 {[c.before, c.after].map((value, i) => (
                   <td key={i}>
-                    <div style={{ whiteSpace: "pre-wrap" }}>{highlight(human(value), query)}</div>
+                    <AuditText text={human(value)} query={query} />
                     {previews(
                       (e.changes.find((raw) => raw.field === c.field + " · pliki") ??
                         e.changes.find((raw) => raw.field === c.field))?.[
