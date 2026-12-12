@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { definePlugin, useClient, useCurrentUser } from "sanity";
 import { actionLabels, searchEvents, type AuditEvent } from "../../../web/lib/audit/model";
+import { cleanEvents, fieldLabel, human, matching, normalize, summary } from "./presentation";
 const colors: Record<string, string> = {
   create: "#eaf3ff",
   update: "#fff8dc",
@@ -43,6 +44,110 @@ function previews(text: string, project: string, dataset: string) {
       style={{ maxWidth: 160, maxHeight: 120, margin: 4 }}
     />
   ));
+}
+function highlight(text: string, query: string) {
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return text;
+  // Map accent-insensitive character positions back to the original text.
+  const normalized = normalize(text),
+    ranges: number[][] = [];
+  for (const term of terms) {
+    let start = 0,
+      at = normalized.indexOf(term, start);
+    while (at >= 0) {
+      ranges.push([at, at + term.length]);
+      start = at + term.length;
+      at = normalized.indexOf(term, start);
+    }
+  }
+  const merged: number[][] = [];
+  for (const [a, b] of ranges.sort((a, b) => a[0] - b[0])) {
+    const prev = merged.at(-1);
+    if (prev && a <= prev[1]) prev[1] = Math.max(prev[1], b);
+    else merged.push([a, b]);
+  }
+  let last = 0;
+  return (
+    <>
+      {merged.map(([a, b]) => {
+        const before = text.slice(last, a);
+        last = b;
+        return (
+          <Fragment key={a}>
+            {before}
+            <mark>{text.slice(a, b)}</mark>
+          </Fragment>
+        );
+      })}
+      {text.slice(last)}
+    </>
+  );
+}
+function EventDetails({
+  event: e,
+  query,
+  project,
+  dataset,
+}: {
+  event: AuditEvent;
+  query: string;
+  project: string;
+  dataset: string;
+}) {
+  const [all, setAll] = useState(false);
+  useEffect(() => setAll(false), [query]);
+  const changes =
+    query.trim() && !all
+      ? e.changes.filter((c) =>
+          matching(c.field + " " + fieldLabel(c.field) + " " + c.before + " " + c.after, query)
+        )
+      : e.changes;
+  return (
+    <details>
+      <summary>
+        Szczegóły ({changes.length}/{e.changes.length})
+      </summary>
+      {!!query.trim() && (
+        <>
+          <p>
+            Pokazano pola pasujące do wyszukiwania.{" "}
+            {changes.length === 0 ? "Dopasowanie w nazwie, użytkowniku lub danych zdarzenia." : ""}
+          </p>
+          <button onClick={() => setAll(!all)}>
+            {all ? "Tylko pasujące pola" : "Pokaż wszystkie zmiany"}
+          </button>
+        </>
+      )}
+      {!!changes.length && (
+        <table className="audit-table audit-values">
+          <thead>
+            <tr>
+              <th>Pole</th>
+              <th>Przed</th>
+              <th>Po</th>
+            </tr>
+          </thead>
+          <tbody>
+            {changes.map((c) => (
+              <tr key={c.field}>
+                <th>{fieldLabel(c.field)}</th>
+                {[c.before, c.after].map((value, i) => (
+                  <td key={i}>
+                    <div style={{ whiteSpace: "pre-wrap" }}>{highlight(human(value), query)}</div>
+                    {previews(value, project, dataset)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <details>
+        <summary>Kod — dane techniczne</summary>
+        <pre>{highlight(JSON.stringify(e, null, 2), query)}</pre>
+      </details>
+    </details>
+  );
 }
 function AuditTool() {
   const user = useCurrentUser(),
@@ -90,18 +195,45 @@ function AuditTool() {
         body.mode !== process.env.SANITY_STUDIO_AUDIT_MODE
       )
         throw new Error("Niezgodne środowisko dziennika.");
-      if (currentRequest === requestId.current) setEvents(body.events);
+      const names = new Map<string, string>();
+      await Promise.all(
+        [...new Set<string>((body.events as AuditEvent[]).map((e) => e.actorId))].map(
+          async (id) => {
+            if (id === user?.id) {
+              names.set(id, user.name);
+              return;
+            }
+            if (!/^[a-zA-Z0-9_-]+$/.test(id)) return;
+            try {
+              const person = await client.users.getById(id);
+              if (person.displayName) names.set(id, person.displayName);
+            } catch {
+              /* Preserve recorded identity when lookup fails. */
+            }
+          }
+        )
+      );
+      if (currentRequest === requestId.current)
+        setEvents(
+          body.events.map((e: AuditEvent) => ({
+            ...e,
+            actorName: names.get(e.actorId) ?? e.actorName,
+          }))
+        );
     } catch (e) {
       if (currentRequest === requestId.current)
         setError(e instanceof Error ? e.message : "Nie udało się wczytać zdarzeń.");
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [endpoint, client, from, to]);
+  }, [endpoint, client, from, to, user?.id, user?.name]);
   useEffect(() => {
     if (admin) void load();
   }, [admin, load]);
-  const visible = useMemo(() => searchEvents(events, query, actor), [events, query, actor]);
+  const visible = useMemo(
+    () => searchEvents(cleanEvents(events), query, actor),
+    [events, query, actor]
+  );
   const actors = [...new Map(events.map((e) => [e.actorId, e.actorName])).entries()].sort((a, b) =>
     a[1].localeCompare(b[1], "pl")
   );
@@ -168,68 +300,68 @@ function AuditTool() {
       )}
       {loading ? <p>Ładowanie…</p> : <p>{visible.length} zdarzeń</p>}
       {!loading && !error && !visible.length && <p>Brak zdarzeń w wybranym zakresie.</p>}
-      {visible.map((e) => (
-        <article
-          key={e.id}
-          style={{
-            background: colors[e.action],
-            padding: 16,
-            marginBottom: 10,
-            borderRadius: 8,
-            border: "1px solid #d6dae0",
-          }}
-        >
-          <strong>
-            {new Intl.DateTimeFormat("pl-PL", {
-              timeZone: "Europe/Warsaw",
-              dateStyle: "short",
-              timeStyle: "medium",
-            }).format(new Date(e.at))}{" "}
-            · {e.actorName} · {actionLabels[e.action]}
-          </strong>
-          <p>
-            {e.source} · {e.documentType} ·{" "}
-            <a
-              href={`/intent/edit/id=${encodeURIComponent(e.documentId.replace(/^drafts\./, ""))};type=${encodeURIComponent(e.documentType)}`}
-            >
-              {e.title}
-            </a>
-          </p>
-          <p>{e.changes.map((c) => c.field).join(", ")}</p>
-          <details>
-            <summary>Szczegóły ({e.changes.length})</summary>
-            {e.changes.map((c) => (
-              <section key={c.field}>
-                <h4>{c.field}</h4>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div>
-                    Przed
-                    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                      {c.before}
-                    </pre>
-                    {previews(
-                      c.before,
-                      client.config().projectId ?? "",
-                      client.config().dataset ?? ""
-                    )}
-                  </div>
-                  <div>
-                    Po
-                    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                      {c.after}
-                    </pre>
-                    {previews(
-                      c.after,
-                      client.config().projectId ?? "",
-                      client.config().dataset ?? ""
-                    )}
-                  </div>
-                </div>
-              </section>
+      <div style={{ overflowX: "auto" }}>
+        <table className="audit-table">
+          <thead>
+            <tr>
+              <th>Kiedy</th>
+              <th>Kto</th>
+              <th>Czynność</th>
+              <th>Treść</th>
+              <th>Co się zmieniło</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((e) => (
+              <Fragment key={e.id}>
+                <tr style={{ background: colors[e.action] }}>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {new Intl.DateTimeFormat("pl-PL", {
+                      timeZone: "Europe/Warsaw",
+                      dateStyle: "short",
+                      timeStyle: "medium",
+                    }).format(new Date(e.at))}
+                  </td>
+                  <td title={e.actorId}>{highlight(e.actorName, query)}</td>
+                  <td>
+                    {actionLabels[e.action]}
+                    {e.documentType.startsWith("sanity.") ? " · Plik" : ""}
+                  </td>
+                  <td>
+                    <a
+                      href={`/intent/edit/id=${encodeURIComponent(e.documentId.replace(/^drafts\./, ""))};type=${encodeURIComponent(e.documentType)}`}
+                    >
+                      {highlight(e.title, query)}
+                    </a>
+                    <small style={{ display: "block" }}>
+                      {e.source} · {e.documentType === "post" ? "Wpis" : e.documentType}
+                    </small>
+                  </td>
+                  <td>{highlight(summary(e), query)}</td>
+                </tr>
+                <tr>
+                  <td
+                    colSpan={5}
+                    style={{
+                      padding: 0,
+                      background: colors[e.action],
+                      borderBottom: "3px solid #8995a7",
+                    }}
+                  >
+                    <EventDetails
+                      event={e}
+                      query={query}
+                      project={client.config().projectId ?? ""}
+                      dataset={client.config().dataset ?? ""}
+                    />
+                  </td>
+                </tr>
+              </Fragment>
             ))}
-          </details>
-        </article>
-      ))}
+          </tbody>
+        </table>
+      </div>
+      <style>{`.audit-table {border-collapse:collapse;width:100%;font-size:14px;table-layout:auto}.audit-table th,.audit-table td {border:1px solid #bdc5d0;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.audit-table th {background:#edf0f5}.audit-table details {padding:8px 10px}.audit-table pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.audit-table mark {background:#ffdf70;color:#17233a}.audit-table .audit-values {table-layout:fixed;margin:8px 0}.audit-values th:first-child {width:130px}.audit-table button {cursor:pointer}.audit-table summary {cursor:pointer}`}</style>
     </main>
   );
 }

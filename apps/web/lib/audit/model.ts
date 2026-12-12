@@ -30,10 +30,20 @@ export function redact(value: unknown): unknown {
     );
   return value;
 }
+export function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, canonical(v)])
+    );
+  return value;
+}
 function display(value: unknown): string {
   if (value === undefined) return "—";
   const safe = redact(value);
-  return typeof safe === "string" ? safe : JSON.stringify(safe, null, 2);
+  return typeof safe === "string" ? safe : JSON.stringify(canonical(safe), null, 2);
 }
 export function diff(before: AuditDocument | null, after: AuditDocument | null) {
   return [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])]
