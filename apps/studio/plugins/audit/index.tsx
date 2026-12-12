@@ -1,7 +1,17 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { definePlugin, useClient, useCurrentUser } from "sanity";
-import { actionLabels, searchEvents, type AuditEvent } from "../../../web/lib/audit/model";
-import { cleanEvents, fieldLabel, human, matching, normalize, summary } from "./presentation";
+import { searchEvents, type AuditEvent } from "../../../web/lib/audit/model";
+import {
+  actionLabel,
+  lifecycleNote,
+  readableChanges,
+  cleanEvents,
+  fieldLabel,
+  human,
+  matching,
+  normalize,
+  summary,
+} from "./presentation";
 const colors: Record<string, string> = {
   create: "#eaf3ff",
   update: "#fff8dc",
@@ -96,16 +106,31 @@ function EventDetails({
 }) {
   const [all, setAll] = useState(false);
   useEffect(() => setAll(false), [query]);
+  const readable = readableChanges(e);
   const changes =
     query.trim() && !all
-      ? e.changes.filter((c) =>
-          matching(c.field + " " + fieldLabel(c.field) + " " + c.before + " " + c.after, query)
+      ? readable.filter((c) =>
+          matching(
+            c.field +
+              " " +
+              fieldLabel(c.field) +
+              " " +
+              c.before +
+              " " +
+              c.after +
+              " " +
+              e.changes
+                .filter((raw) => raw.field === c.field || raw.field === c.field + " · pliki")
+                .map((raw) => raw.before + " " + raw.after)
+                .join(" "),
+            query
+          )
         )
-      : e.changes;
+      : readable;
   return (
     <details>
       <summary>
-        Szczegóły ({changes.length}/{e.changes.length})
+        Szczegóły ({changes.length}/{readable.length})
       </summary>
       {!!query.trim() && (
         <>
@@ -134,7 +159,14 @@ function EventDetails({
                 {[c.before, c.after].map((value, i) => (
                   <td key={i}>
                     <div style={{ whiteSpace: "pre-wrap" }}>{highlight(human(value), query)}</div>
-                    {previews(value, project, dataset)}
+                    {previews(
+                      (e.changes.find((raw) => raw.field === c.field + " · pliki") ??
+                        e.changes.find((raw) => raw.field === c.field))?.[
+                        i === 0 ? "before" : "after"
+                      ] ?? value,
+                      project,
+                      dataset
+                    )}
                   </td>
                 ))}
               </tr>
@@ -149,6 +181,124 @@ function EventDetails({
     </details>
   );
 }
+function AuditDateInput({
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  value: string;
+  min?: string;
+  max?: string;
+  onChange: (event: { target: { value: string } }) => void;
+}) {
+  const calendarInput = useRef<HTMLInputElement>(null);
+  const textInput = useRef<HTMLInputElement>(null);
+  const format = (iso: string) => iso.split("-").reverse().join(".");
+  const [text, setText] = useState(format(value));
+  useEffect(() => setText(format(value)), [value]);
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+      <input
+        ref={textInput}
+        type="text"
+        inputMode="numeric"
+        placeholder="DD.MM.YYYY"
+        aria-label="Data (DD.MM.YYYY)"
+        value={text}
+        size={10}
+        maxLength={10}
+        onChange={(event) => {
+          const entered = event.target.value;
+          setText(entered);
+          const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(entered);
+          const iso = match ? `${match[3]}-${match[2]}-${match[1]}` : "";
+          const date = new Date(iso + "T12:00:00Z");
+          const valid =
+            iso && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso;
+          const message = !valid
+            ? "Wpisz poprawną datę: DD.MM.YYYY"
+            : min && iso < min
+              ? "Data jest wcześniejsza niż dozwolona."
+              : max && iso > max
+                ? "Data jest późniejsza niż dozwolona."
+                : "";
+          event.target.setCustomValidity(message);
+          if (!message) onChange({ target: { value: iso } });
+        }}
+        onBlur={(event) => {
+          event.target.reportValidity();
+        }}
+      />
+      <span
+        style={{
+          position: "relative",
+          display: "inline-block",
+          width: 28,
+          height: 26,
+          border: "1px solid #8995a7",
+          borderRadius: 4,
+          textAlign: "center",
+          lineHeight: "26px",
+        }}
+      >
+        <button
+          type="button"
+          title="Wybierz datę z kalendarza"
+          aria-label="Otwórz kalendarz"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            padding: 0,
+            border: 0,
+            background: "transparent",
+            cursor: "pointer",
+          }}
+          onClick={() => calendarInput.current?.showPicker()}
+        >
+          📅
+        </button>
+        <input
+          ref={calendarInput}
+          type="date"
+          aria-label="Wybierz datę z kalendarza"
+          title="Wybierz datę z kalendarza"
+          value={value}
+          min={min}
+          max={max}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            pointerEvents: "none",
+            cursor: "pointer",
+            padding: 0,
+            border: 0,
+          }}
+          onClick={(event) => {
+            try {
+              event.currentTarget.showPicker?.();
+            } catch {
+              /* Native calendar remains available. */
+            }
+          }}
+          onChange={(event) => {
+            if (event.target.value && event.target.validity.valid) {
+              textInput.current?.setCustomValidity("");
+              setText(format(event.target.value));
+              onChange({ target: { value: event.target.value } });
+            }
+          }}
+        />
+      </span>
+    </span>
+  );
+}
+
 function AuditTool() {
   const user = useCurrentUser(),
     client = useClient({ apiVersion: "2025-02-19" });
@@ -252,17 +402,17 @@ function AuditTool() {
       <p>Przechowywanie: 30 dni · Czas: Europe/Warsaw · Tylko administratorzy</p>
       <p role="note">
         Zakres tej wersji: zmiany treści i mediów. Logowanie, wylogowanie i ustawienia
-        administracyjne nie są jeszcze rejestrowane. Usunięcie wersji opublikowanej nie zawsze
-        pozwala rozróżnić usunięcie całego dokumentu od wycofania publikacji.
+        administracyjne nie są jeszcze rejestrowane. Usunięcie szkicu może towarzyszyć publikacji.
+        Usunięcie wersji opublikowanej nie zawsze pozwala rozróżnić usunięcie całego dokumentu od
+        wycofania publikacji.
       </p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", padding: "16px 0" }}>
         <label>
-          Od <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+          Od <AuditDateInput value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label>
           Do{" "}
-          <input
-            type="date"
+          <AuditDateInput
             value={to}
             min={from}
             max={today()}
@@ -324,7 +474,10 @@ function AuditTool() {
                   </td>
                   <td title={e.actorId}>{highlight(e.actorName, query)}</td>
                   <td>
-                    {actionLabels[e.action]}
+                    {actionLabel(e)}
+                    {lifecycleNote(e, events) && (
+                      <small style={{ display: "block" }}>{lifecycleNote(e, events)}</small>
+                    )}
                     {e.documentType.startsWith("sanity.") ? " · Plik" : ""}
                   </td>
                   <td>
