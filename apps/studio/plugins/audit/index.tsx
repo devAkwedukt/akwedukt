@@ -93,7 +93,6 @@ function highlight(text: string, query: string) {
     </>
   );
 }
-
 function AuditText({ text, query }: { text: string; query: string }) {
   const [expanded, setExpanded] = useState(false);
   useEffect(() => setExpanded(false), [text, query]);
@@ -108,7 +107,6 @@ function AuditText({ text, query }: { text: string; query: string }) {
     .join("\n");
   const preview =
     (start ? "… " : "") + fragment + (start + fragment.length < text.length ? " …" : "");
-
   return (
     <div>
       <div style={{ whiteSpace: "pre-wrap" }}>
@@ -340,7 +338,9 @@ function AuditTool() {
   const [from, setFrom] = useState(today),
     [to, setTo] = useState(today),
     [query, setQuery] = useState(""),
-    [actor, setActor] = useState("");
+    [actor, setActor] = useState(""),
+    [page, setPage] = useState(1),
+    [pageSize, setPageSize] = useState(25);
   const [events, setEvents] = useState<AuditEvent[]>([]),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
@@ -419,6 +419,30 @@ function AuditTool() {
     () => searchEvents(cleanEvents(events), query, actor),
     [events, query, actor]
   );
+  useEffect(() => setPage(1), [from, to, query, actor, pageSize]);
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageEvents = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const rangeStart = visible.length ? (currentPage - 1) * pageSize + 1 : 0;
+  const rangeEnd = Math.min(currentPage * pageSize, visible.length);
+  const pagination = visible.length > pageSize && (
+    <div
+      style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "8px 0" }}
+    >
+      <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1}>
+        Poprzednia
+      </button>
+      <span>
+        Strona {currentPage} z {pageCount}
+      </span>
+      <button
+        onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+        disabled={currentPage === pageCount}
+      >
+        Następna
+      </button>
+    </div>
+  );
   const actors = [...new Map(events.map((e) => [e.actorId, e.actorName])).entries()].sort((a, b) =>
     a[1].localeCompare(b[1], "pl")
   );
@@ -474,6 +498,16 @@ function AuditTool() {
             placeholder="Cała treść, także szczegóły"
           />
         </label>
+        <label>
+          Na stronie{" "}
+          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+            {[25, 50, 100].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
         <button onClick={() => void load()} disabled={loading}>
           Odśwież
         </button>
@@ -483,8 +517,15 @@ function AuditTool() {
           {error}
         </p>
       )}
-      {loading ? <p>Ładowanie…</p> : <p>{visible.length} zdarzeń</p>}
+      {loading ? (
+        <p>Ładowanie…</p>
+      ) : (
+        <p>
+          {visible.length} zdarzeń{visible.length ? ` · Pokazano ${rangeStart}–${rangeEnd}` : ""}
+        </p>
+      )}
       {!loading && !error && !visible.length && <p>Brak zdarzeń w wybranym zakresie.</p>}
+      {!loading && !error && pagination}
       <div style={{ overflowX: "auto" }}>
         <table className="audit-table">
           <thead>
@@ -497,7 +538,7 @@ function AuditTool() {
             </tr>
           </thead>
           <tbody>
-            {visible.map((e) => (
+            {pageEvents.map((e) => (
               <Fragment key={e.id}>
                 <tr style={{ background: colors[e.action] }}>
                   <td style={{ whiteSpace: "nowrap" }}>
@@ -549,6 +590,7 @@ function AuditTool() {
           </tbody>
         </table>
       </div>
+      {!loading && !error && pagination}
       <style>{`.audit-table {border-collapse:collapse;width:100%;font-size:14px;table-layout:auto}.audit-table th,.audit-table td {border:1px solid #bdc5d0;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.audit-table th {background:#edf0f5}.audit-table details {padding:8px 10px}.audit-table pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.audit-table mark {background:#ffdf70;color:#17233a}.audit-table .audit-values {table-layout:fixed;margin:8px 0}.audit-values th:first-child {width:130px}.audit-table button {cursor:pointer}.audit-table summary {cursor:pointer}`}</style>
     </main>
   );
