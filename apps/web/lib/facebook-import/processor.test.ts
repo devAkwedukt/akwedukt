@@ -136,4 +136,29 @@ describe("Facebook import processor", () => {
     expect(summary.existingDrafts).toBe(1);
     expect(summary.createdDrafts).toBe(0);
   });
+  it("keeps a title-less Facebook post but does not import its images", async () => {
+    const createDraft = vi.fn(async () => ({
+      created: true,
+      documentId: "drafts.facebook-page-123_456",
+      imageCount: 0,
+    }));
+
+    await processFacebookWebhook(payload(), config, {
+      fetchPost: vi.fn(async () => ({
+        id: "page-123_456",
+        createdTime: "2026-11-10T13:00:00.000Z",
+        authorPageId: "page-123",
+        imageUrls: ["https://scontent.xx.fbcdn.net/shared.jpg"],
+      })),
+      createClient: unusedClient,
+      createDraft,
+    });
+
+    expect(createDraft).toHaveBeenCalledWith(
+      expect.objectContaining({
+        draft: expect.objectContaining({ title: "Post z Facebooka" }),
+        imageUrls: [],
+      })
+    );
+  });
 });

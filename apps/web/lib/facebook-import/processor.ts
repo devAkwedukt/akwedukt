@@ -97,14 +97,17 @@ export async function processFacebookWebhook(
         token: config.sanityWriteToken,
       });
 
+      const draft = buildFacebookDraft({
+        id: post.id,
+        message: post.message,
+        createdTime: post.createdTime,
+      });
+      const imageUrls = draft.title === "Post z Facebooka" ? [] : post.imageUrls;
+
       const result = await writeDraft({
         client,
-        draft: buildFacebookDraft({
-          id: post.id,
-          message: post.message,
-          createdTime: post.createdTime,
-        }),
-        imageUrls: post.imageUrls,
+        draft,
+        imageUrls,
       });
 
       await auditFacebookResult(

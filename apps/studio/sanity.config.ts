@@ -58,7 +58,6 @@ export default defineConfig({
   dataset: process.env.SANITY_STUDIO_DATASET,
 
   plugins: [
-    ...(process.env.SANITY_STUDIO_AUDIT_ENABLED === "true" ? [auditPlugin()] : []),
     structureTool(structure),
     media(),
     presentationTool(presentationConfig),
@@ -67,6 +66,7 @@ export default defineConfig({
     documentInternationalization(intlConfig),
     iconPicker(),
     plPLLocale(),
+    ...(process.env.SANITY_STUDIO_AUDIT_ENABLED === "true" ? [auditPlugin()] : []),
   ],
 
   schema: {
