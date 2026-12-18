@@ -158,10 +158,10 @@ function Navbar() {
         >
           <img
             src="/logo-akwedukt-horizontal.png"
-            width={165}
-            height={47}
+            width={198}
+            height={56}
             alt="Stowarzyszenie Akwedukt"
-            className="h-[47px] w-[165px] object-contain cursor-pointer"
+            className="h-[56px] w-[198px] object-contain cursor-pointer"
           />
         </Link>
 
