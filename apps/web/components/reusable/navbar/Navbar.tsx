@@ -143,7 +143,7 @@ function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 w-full flex flex-row items-center bg-gray-50 py-4 justify-between px-6 md:px-20 z-1000 transition-transform duration-300 ease-in-out ${
+      className={`fixed top-0 w-full flex flex-row items-center bg-gray-50 h-[75px] py-0 justify-between px-6 md:px-20 z-1000 transition-transform duration-300 ease-in-out ${
         isHidden ? "-translate-y-full" : "translate-y-0"
       }`}
     >
