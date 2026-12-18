@@ -24,7 +24,7 @@ export function ImageSlider({ images, sliderType = "normal" }: ImageSliderProps)
 
   const slideWidthClass =
     sliderType === "mini"
-      ? "flex-[0_0_calc(100%_-_1.5rem)] md:flex-[0_0_calc(50%_-_0.75rem)] lg:flex-[0_0_calc(33.333%_-_0.5rem)]"
+      ? "flex-[0_0_100%] md:flex-[0_0_calc(50%_-_0.75rem)] lg:flex-[0_0_calc(33.333%_-_0.5rem)]"
       : "flex-[0_0_100%]";
 
   const {
@@ -47,7 +47,7 @@ export function ImageSlider({ images, sliderType = "normal" }: ImageSliderProps)
           {images.map((image, index) => (
             <div
               key={index}
-              className={`${slideWidthClass} aspect-video overflow-hidden w-auto min-w-80 min-h-60 max-h-200 active:cursor-grabbing`}
+              className={`${slideWidthClass} aspect-video w-full min-w-0 shrink-0 overflow-hidden active:cursor-grabbing`}
             >
               {image._type === "image" ? (
                 <SanityImage
