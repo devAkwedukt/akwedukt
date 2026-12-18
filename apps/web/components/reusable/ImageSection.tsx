@@ -47,7 +47,7 @@ export default function ImageSection({
       {/* Image Slider */}
       {item.slider && item.slider.length > 0 && (
         <main
-          className={`${preserveImageAspectRatio ? "max-w-[1200px]" : "max-w-480"} mx-auto w-full flex flex-row md:flex-col items-center gap-3 2xl:gap-4 3xl:gap-6`}
+          className={`${preserveImageAspectRatio ? "max-w-[1200px]" : "max-w-480"} mx-auto w-full flex ${preserveImageAspectRatio ? "flex-col" : "flex-row md:flex-col"} items-center gap-3 2xl:gap-4 3xl:gap-6`}
         >
           {/* Photo slider */}
           <div ref={emblaRef} className="w-full overflow-hidden">
