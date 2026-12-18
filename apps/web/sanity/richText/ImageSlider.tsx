@@ -20,12 +20,8 @@ interface ImageSliderProps {
 }
 
 export function ImageSlider({ images, sliderType = "normal" }: ImageSliderProps) {
-  const slidesPerView = sliderType === "mini" ? { sm: 1, md: 2, lg: 3 } : undefined;
-
-  const slideWidthClass =
-    sliderType === "mini"
-      ? "grow-0 shrink-0 basis-full md:basis-1/2 lg:basis-1/3"
-      : "flex-[0_0_100%]";
+  const slidesPerView = undefined;
+  const slideWidthClass = "basis-full";
 
   const {
     emblaRef,
@@ -47,18 +43,19 @@ export function ImageSlider({ images, sliderType = "normal" }: ImageSliderProps)
           {images.map((image, index) => (
             <div
               key={index}
-              className={`${slideWidthClass} aspect-video w-full min-w-0 shrink-0 overflow-hidden active:cursor-grabbing`}
+              className={`${slideWidthClass} relative aspect-video w-full min-w-0 shrink-0 overflow-hidden active:cursor-grabbing`}
+              style={{ flex: "0 0 100%" }}
             >
               {image._type === "image" ? (
                 <SanityImage
                   image={image}
-                  className="object-cover min-h-60 w-full h-full object-center"
+                  className="block object-cover w-full h-full object-center"
                 />
               ) : (
                 <img
                   src={image.url}
                   alt={image.alt || ""}
-                  className="object-cover w-full h-full object-center"
+                  className="block object-cover w-full h-full object-center"
                 />
               )}
             </div>
