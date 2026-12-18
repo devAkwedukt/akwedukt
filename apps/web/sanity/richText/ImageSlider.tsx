@@ -24,7 +24,7 @@ export function ImageSlider({ images, sliderType = "normal" }: ImageSliderProps)
 
   const slideWidthClass =
     sliderType === "mini"
-      ? "flex-[0_0_100%] md:flex-[0_0_calc(50%_-_0.75rem)] lg:flex-[0_0_calc(33.333%_-_0.5rem)]"
+      ? "grow-0 shrink-0 basis-full md:basis-1/2 lg:basis-1/3"
       : "flex-[0_0_100%]";
 
   const {
