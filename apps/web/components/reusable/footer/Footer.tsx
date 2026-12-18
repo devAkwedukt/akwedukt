@@ -30,10 +30,10 @@ async function Footer() {
           <Link prefetch={false} href="/" className="w-fit">
             <img
               src="/logo-akwedukt-horizontal-white.png"
-              width={198}
-              height={56}
+              width={396}
+              height={112}
               alt="Stowarzyszenie Akwedukt"
-              className="h-[56px] w-[198px] object-contain cursor-pointer"
+              className="h-[112px] w-[396px] object-contain cursor-pointer"
             />
           </Link>
 
